@@ -10,12 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AbxRouteImport } from './routes/abx'
+import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as ApiAbxRouteImport } from './routes/api/abx'
 import { Route as ApiIsabellaRouteImport } from './routes/api/isabella'
 import { Route as ApiIsabellaVoiceRouteImport } from './routes/api/isabella-voice'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AbxRoute = AbxRouteImport.update({
+  id: '/abx',
+  path: '/abx',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatalogRoute = CatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAbxRoute = ApiAbxRouteImport.update({
+  id: '/api/abx',
+  path: '/api/abx',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiIsabellaRoute = ApiIsabellaRouteImport.update({
@@ -31,30 +49,61 @@ const ApiIsabellaVoiceRoute = ApiIsabellaVoiceRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/abx': typeof AbxRoute
+  '/catalog': typeof CatalogRoute
+  '/api/abx': typeof ApiAbxRoute
   '/api/isabella': typeof ApiIsabellaRoute
   '/api/isabella-voice': typeof ApiIsabellaVoiceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/abx': typeof AbxRoute
+  '/catalog': typeof CatalogRoute
+  '/api/abx': typeof ApiAbxRoute
   '/api/isabella': typeof ApiIsabellaRoute
   '/api/isabella-voice': typeof ApiIsabellaVoiceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/abx': typeof AbxRoute
+  '/catalog': typeof CatalogRoute
+  '/api/abx': typeof ApiAbxRoute
   '/api/isabella': typeof ApiIsabellaRoute
   '/api/isabella-voice': typeof ApiIsabellaVoiceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/isabella' | '/api/isabella-voice'
+  fullPaths:
+    | '/'
+    | '/abx'
+    | '/catalog'
+    | '/api/abx'
+    | '/api/isabella'
+    | '/api/isabella-voice'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/isabella' | '/api/isabella-voice'
-  id: '__root__' | '/' | '/api/isabella' | '/api/isabella-voice'
+  to:
+    | '/'
+    | '/abx'
+    | '/catalog'
+    | '/api/abx'
+    | '/api/isabella'
+    | '/api/isabella-voice'
+  id:
+    | '__root__'
+    | '/'
+    | '/abx'
+    | '/catalog'
+    | '/api/abx'
+    | '/api/isabella'
+    | '/api/isabella-voice'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AbxRoute: typeof AbxRoute
+  CatalogRoute: typeof CatalogRoute
+  ApiAbxRoute: typeof ApiAbxRoute
   ApiIsabellaRoute: typeof ApiIsabellaRoute
   ApiIsabellaVoiceRoute: typeof ApiIsabellaVoiceRoute
 }
@@ -66,6 +115,27 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/abx': {
+      id: '/abx'
+      path: '/abx'
+      fullPath: '/abx'
+      preLoaderRoute: typeof AbxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/abx': {
+      id: '/api/abx'
+      path: '/api/abx'
+      fullPath: '/api/abx'
+      preLoaderRoute: typeof ApiAbxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/isabella': {
@@ -87,6 +157,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AbxRoute: AbxRoute,
+  CatalogRoute: CatalogRoute,
+  ApiAbxRoute: ApiAbxRoute,
   ApiIsabellaRoute: ApiIsabellaRoute,
   ApiIsabellaVoiceRoute: ApiIsabellaVoiceRoute,
 }

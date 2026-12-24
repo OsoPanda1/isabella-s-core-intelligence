@@ -17,6 +17,7 @@ export const ABX_POLICY_VERSION = "abx-1.0.0";
 
 /** Capacidad obligatoria para riesgo crítico. */
 export const HUMAN_APPROVAL_CAPABILITY = "human:approval";
+export const ABX_ALLOWED_CAPABILITIES = ["sophia:analyze", "sophia:synthesize", "knowledge:read", "orion:execute", "orion:generate", "tool:invoke", "argus:audit", "argus:veto", "isa:respond", "isa:translate", "communication:write"] as const;
 
 export function authorize(ctx: AbxRequestContext): AbxAuthorization {
   if (!ctx.tenantId.trim() || !ctx.principal.trim()) {
@@ -35,11 +36,11 @@ export function authorize(ctx: AbxRequestContext): AbxAuthorization {
     };
   }
 
-  if (ctx.requestedCapabilities.length === 0) {
+  if (ctx.requestedCapabilities.length === 0 || ctx.requestedCapabilities.some((capability) => !(ABX_ALLOWED_CAPABILITIES as readonly string[]).includes(capability))) {
     return {
       allow: false,
       code: "CAPABILITY_REQUIRED",
-      detail: "Ninguna capacidad solicitada: whitelist Zero Trust vacía.",
+      detail: "Capacidad ausente o no autorizada por la whitelist Zero Trust.",
     };
   }
 

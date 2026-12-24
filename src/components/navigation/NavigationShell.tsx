@@ -6,7 +6,10 @@
  * Los paneles se despliegan desde sus lados correspondientes.
  */
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth";
+import { lovable } from "@/integrations/lovable";
 import { NavigationStateProvider } from "./NavigationStateProvider";
 import { NavigationTrigger } from "./NavigationTrigger";
 import { NavigationPanel } from "./NavigationPanel";
@@ -28,6 +31,17 @@ export function NavigationShell({
   territory = "Hidalgo",
   userName = "Edwin",
 }: NavigationShellProps) {
+  const { user, displayName, loading, signOut } = useAuth();
+  const [authError, setAuthError] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
+  async function signIn() {
+    setSigningIn(true); setAuthError("");
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      if (result.error) throw result.error;
+    } catch { setAuthError("No se pudo iniciar sesión. Comprueba la disponibilidad de Lovable Cloud."); }
+    finally { setSigningIn(false); }
+  }
   return (
     <NavigationStateProvider>
       <div className="nav-shell">
@@ -43,21 +57,16 @@ export function NavigationShell({
           </div>
 
           <div className="nav-topbar-center">
-            <button className="nav-search-trigger" aria-label="Buscar">
-              <span className="nav-search-icon">⌕</span>
-              <span className="nav-search-label">Buscar</span>
-            </button>
+            <Link to="/abx" className="nav-search-trigger">ABX</Link>
+            <Link to="/catalog" className="nav-search-trigger">Catálogo API</Link>
           </div>
 
           <div className="nav-topbar-right">
             <span className="nav-topbar-status">
-              <span className="status-dot active" />
-              Activo
+              <span className={user ? "status-dot active" : "status-dot"} />
+              {loading ? "Validando sesión" : user ? "Sesión autenticada" : "Sin sesión"}
             </span>
-            <button className="nav-topbar-user" aria-label="Perfil de usuario">
-              <span className="user-avatar">{userName.charAt(0)}</span>
-              <span className="user-name">{userName}</span>
-            </button>
+            {user ? <button className="nav-topbar-user" onClick={() => { void signOut(); }} aria-label="Cerrar sesión"><span className="user-avatar">{(displayName ?? "U").charAt(0)}</span><span className="user-name">Cerrar sesión</span></button> : <button className="nav-topbar-user" disabled={loading || signingIn} onClick={() => { void signIn(); }}>{signingIn ? "Conectando…" : "Iniciar sesión con Google"}</button>}
           </div>
         </header>
 
@@ -65,11 +74,11 @@ export function NavigationShell({
         <div className="nav-triggers">
           <div className="nav-triggers-left">
             <NavigationTrigger navbarId="context" />
-            <NavigationTrigger navbarId="workspace" badge={3} />
+            <NavigationTrigger navbarId="workspace" />
             <NavigationTrigger navbarId="governance" />
           </div>
           <div className="nav-triggers-right">
-            <NavigationTrigger navbarId="monetization" badge={2} />
+            <NavigationTrigger navbarId="monetization" />
           </div>
         </div>
 
@@ -91,7 +100,7 @@ export function NavigationShell({
         </NavigationPanel>
 
         {/* Main content */}
-        <main className="nav-main">{children}</main>
+        <main className="nav-main">{authError && <p role="alert" className="p-4 text-destructive">{authError}</p>}{children}</main>
 
         {/* Accessible announcement region */}
         <div

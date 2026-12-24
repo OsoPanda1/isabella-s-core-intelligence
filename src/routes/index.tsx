@@ -109,6 +109,9 @@ function Index() {
       </div>
 
       {/* Main content area */}
+      <nav aria-label="Vistas del terminal" className="flex flex-wrap gap-2 px-6 py-4">
+        {([ ["chat", "Conversación"], ["memory", "Memoria activa"], ["skills", "Habilidades"], ["telemetry", "Evaluación de sesión"] ] as const).map(([view, label]) => <button key={view} aria-pressed={activeView === view} className="rounded-lg border border-border px-4 py-2 text-sm text-foreground" onClick={() => setActiveView(view)}>{label}</button>)}
+      </nav>
       <main className="iso-main">
         {activeView === "chat" && (
           <section className="flex min-w-0 flex-col gap-5">

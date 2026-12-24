@@ -89,14 +89,6 @@ function buildEvidence(
     });
   }
 
-  evidence.push({
-    id: uid("ev"),
-    kind: "test",
-    reference: `head:${head}:deadline:${ctx.deadlineMs}ms`,
-    quality: ctx.deadlineMs >= 500 ? 0.9 : 0.6,
-    fresh: 1,
-  });
-
   return evidence;
 }
 
@@ -245,7 +237,5 @@ export function selectHeads(capabilities: string[]): AbxHead[] {
   const matched = ABX_HEADS.filter((head) =>
     head.capabilities.some((c) => capabilities.includes(c)),
   );
-  if (matched.length > 0) return [...matched];
-  const fallback = ABX_HEADS[0];
-  return fallback ? [fallback] : [];
+  return [...matched];
 }

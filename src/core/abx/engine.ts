@@ -6,7 +6,8 @@
  */
 
 import { ABX_POLICY_VERSION, authorize, policyCheck } from "./policy";
-import { selectHeads } from "./registry";
+import { crownRiskToAbx, selectHeads } from "./registry";
+import { assessIntent, createDefaultContext, evaluatePolicy } from "@/lib/crown";
 import { consensusScore, decideFromScore } from "./scoring";
 import type {
   AbxAssessment,
@@ -34,6 +35,7 @@ function uid(prefix: string): string {
 }
 
 export function createAbxContext(input: AbxInput): AbxRequestContext {
+  const policy = evaluatePolicy(createDefaultContext(input.input), assessIntent(input.input));
   return {
     requestId: input.requestId ?? uid("req"),
     traceId: input.traceId ?? uid("tr"),
@@ -41,7 +43,7 @@ export function createAbxContext(input: AbxInput): AbxRequestContext {
     principal: input.principal,
     input: input.input,
     intent: input.intent ?? "unspecified",
-    risk: input.risk ?? "normal",
+    risk: crownRiskToAbx(policy.risk),
     requestedCapabilities: input.requestedCapabilities ?? ["sophia:analyze"],
     deadlineMs: input.deadlineMs ?? 2000,
     policyVersion: ABX_POLICY_VERSION,
@@ -117,7 +119,11 @@ export async function runAbx(ctx: AbxRequestContext): Promise<AbxResult> {
     (a) => a.violations.length > 0 || a.contradictions.length > 0,
   );
   const critical = ctx.risk === "critical";
-  const finalDecision = decideFromScore(average, hasIssues, critical);
+  const requiresApproval = assessments.some((a) => a.requiredEvidence.includes("human:approval"));
+  const violations = assessments.some((a) => a.violations.length > 0);
+  const missingEvidence = assessments.some((a) => a.requiredEvidence.length > 0);
+  const finalDecision = violations ? "reject" : requiresApproval || critical ? "escalate" :
+    missingEvidence ? "degrade" : decideFromScore(average, hasIssues, false);
 
   const bestIndex = scores.indexOf(Math.max(...scores));
   const best = proposals[bestIndex] ?? proposals[0];

@@ -64,7 +64,7 @@ export function decideFromScore(
   critical = false,
 ): AbxDecision {
   if (critical) return "escalate";
-  if (hasIssues && score >= ABX_THRESHOLDS.repair) return "repair";
+  if (hasIssues) return score >= ABX_THRESHOLDS.repair ? "repair" : "reject";
   if (score >= ABX_THRESHOLDS.commit) return "commit";
   if (score >= ABX_THRESHOLDS.commitWithNotice) return "commit_with_notice";
   if (score >= ABX_THRESHOLDS.repair) return "repair";
